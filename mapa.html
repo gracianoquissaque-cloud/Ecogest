@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapa de Contentores - EcoGest</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+  <style>
+    body { margin:0; font-family: Arial, Helvetica, sans-serif; }
+    header { background:#2e7d32; color:#fff; padding:12px; text-align:center; font-size:1.1rem;}
+    #map { height: calc(100vh - 100px); width:100%; }
+    .controls { display:flex; gap:10px; justify-content:center; padding:10px; background:#f3f3f3; }
+    .btn { background:#388e3c; color:white; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; }
+    .btn:hover{ background:#2e7d32; }
+    .note { text-align:center; color:#666; font-size:0.9rem; padding-bottom:8px; }
+  </style>
+</head>
+<body>
+
+  <header>🗺️ Mapa de Contentores — EcoGest</header>
+
+  <div class="controls">
+    <button class="btn" onclick="voltarInicio()">🏠 Início</button>
+    <button class="btn" onclick="loadMarkers()">🔄 Atualizar</button>
+  </div>
+  <div class="note">Clique no marcador para ver quem reportou e o estado do contentor.</div>
+
+  <div id="map"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    // Função de retorno ao início
+    function voltarInicio(){ window.location.href = "index.html"; }
+
+    // Inicializa o mapa centrado em Luanda
+    const map = L.map('map').setView([-8.8390, 13.2894], 13);
+
+    // Tile layer
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(map);
+
+    // Marcadores
+    let markers = [];
+
+    // Função para limpar todos os marcadores
+    function limparMarkers(){
+      markers.forEach(m => map.removeLayer(m));
+      markers = [];
+    }
+
+    // Definir cor conforme estado
+    function corPorEstado(estado){
+      if(!estado) return 'green';
+      if (estado.toLowerCase().includes('cheio')) return 'red';
+      if (estado.toLowerCase().includes('quase')) return 'orange';
+      return 'green';
+    }
+
+    // Adiciona marcador
+    function adicionarMarcador(lat, lng, infoHtml, color='green'){
+      const marker = L.circleMarker([lat,lng], {
+        radius: 8,
+        color: '#fff',
+        weight: 1,
+        fillColor: color,
+        fillOpacity: 0.9
+      }).addTo(map);
+      marker.bindPopup(infoHtml);
+      markers.push(marker);
+    }
+
+    // Mapa recebe parametro ?bairro=
+    function getBairroFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("bairro");
+    }
+
+    // Função principal para carregar marcadores
+    function loadMarkers(){
+      limparMarkers();
+      const reportes = JSON.parse(localStorage.getItem('reportes')) || [];
+      const bairroSelecionado = getBairroFromURL();
+
+      // Para centralizar no bairro selecionado
+      let centro = null;
+
+      reportes.forEach(r => {
+        // Para simulação: mapear bairros para coordenadas aproximadas
+        // Aqui você pode expandir para todos os bairros reais
+        const bairros = {
+          "Samba / Rua 1": [-8.8390, 13.2894],
+          "Maianga / Rua 5": [-8.8452, 13.2908],
+          "Mutamba / Rua 3": [-8.8301, 13.3001]
+        };
+
+        const coords = bairros[r.localizacao] || [-8.8390, 13.2894];
+
+        const color = corPorEstado(r.estado);
+        const popup = `<b>📍 ${r.localizacao}</b><br>🗑️ Estado: ${r.estado}<br>👤 ${r.morador}`;
+
+        adicionarMarcador(coords[0], coords[1], popup, color);
+
+        // Se for o bairro clicado, marca como centro
+        if(r.localizacao === bairroSelecionado) centro = coords;
+      });
+
+      // Se houver bairro clicado, centraliza nele
+      if(centro) map.setView(centro, 16);
+    }
+
+    loadMarkers();
+  </script>
+</body>
+</html>

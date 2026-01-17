@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoGest - Login / Cadastro</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to bottom, #e0f2f1, #ffffff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      width: 360px;
+      padding: 40px 30px;
+      text-align: center;
+      position: relative;
+      transition: 0.3s;
+    }
+
+    .container.cadastro {
+      border-top: 6px solid #388e3c; /* cor diferente para cadastro */
+    }
+
+    .container.login {
+      border-top: 6px solid #2e7d32; /* cor diferente para login */
+    }
+
+    .logo {
+      width: 80px;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin-bottom: 25px;
+      font-size: 1.8em;
+      transition: 0.3s;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 40px 12px 15px;
+      margin: 10px 0;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      border-color: #2e7d32;
+      box-shadow: 0 0 5px rgba(46,125,50,0.4);
+      outline: none;
+    }
+
+    .show-pass {
+      position: absolute;
+      right: 45px;
+      top: 192px; /* ajusta dinamicamente */
+      cursor: pointer;
+      color: #888;
+      font-size: 0.9em;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      border: none;
+      border-radius: 12px;
+      background: #2e7d32;
+      color: white;
+      font-size: 1em;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #1b5e20;
+    }
+
+    .toggle {
+      margin-top: 15px;
+      font-size: 0.9em;
+      cursor: pointer;
+      display: block;
+      transition: 0.3s;
+    }
+
+    .toggle:hover {
+      text-decoration: underline;
+    }
+
+    .message {
+      margin-top: 10px;
+      font-size: 0.9em;
+      transition: 0.3s;
+    }
+
+    .message.error { color: #c62828; }
+    .message.success { color: #2e7d32; }
+  </style>
+</head>
+<body>
+
+  <div class="container login" id="authBox">
+    <img src="https://cdn-icons-png.flaticon.com/512/6001/6001566.png" alt="Logo EcoGest" class="logo">
+    <h2 id="formTitle">Login</h2>
+
+    <input type="text" id="username" placeholder="Nome de usuário">
+    <input type="password" id="password" placeholder="Senha">
+    <span class="show-pass" id="showPass">Mostrar</span>
+
+    <button id="submitBtn">Entrar</button>
+    <span class="toggle" id="toggleLink">Não tem conta? Cadastre-se</span>
+    <div class="message" id="message"></div>
+  </div>
+
+  <script>
+    const authBox = document.getElementById("authBox");
+    const formTitle = document.getElementById("formTitle");
+    const submitBtn = document.getElementById("submitBtn");
+    const toggleLink = document.getElementById("toggleLink");
+    const message = document.getElementById("message");
+    const showPass = document.getElementById("showPass");
+    const passwordInput = document.getElementById("password");
+
+    let isLogin = true;
+
+    // Alternar Login / Cadastro
+    toggleLink.addEventListener("click", () => {
+      isLogin = !isLogin;
+      message.textContent = "";
+      if(isLogin){
+        formTitle.textContent = "Login";
+        submitBtn.textContent = "Entrar";
+        toggleLink.textContent = "Não tem conta? Cadastre-se";
+        authBox.classList.remove("cadastro");
+        authBox.classList.add("login");
+      } else {
+        formTitle.textContent = "Cadastro";
+        submitBtn.textContent = "Cadastrar";
+        toggleLink.textContent = "Já tem conta? Faça login";
+        authBox.classList.remove("login");
+        authBox.classList.add("cadastro");
+      }
+    });
+
+    // Mostrar / Ocultar senha
+    showPass.addEventListener("click", () => {
+      if(passwordInput.type === "password"){
+        passwordInput.type = "text";
+        showPass.textContent = "Ocultar";
+      } else {
+        passwordInput.type = "password";
+        showPass.textContent = "Mostrar";
+      }
+    });
+
+    submitBtn.addEventListener("click", () => {
+      const user = document.getElementById("username").value.trim();
+      const pass = passwordInput.value.trim();
+
+      if(!user || !pass){
+        message.textContent = "Preencha todos os campos!";
+        message.className = "message error";
+        return;
+      }
+
+      let users = JSON.parse(localStorage.getItem("users")) || [];
+
+      if(isLogin){
+        const found = users.find(u => u.username === user && u.password === pass);
+        if(found){
+          sessionStorage.setItem("loggedUser", user);
+          window.location.href = "index.html";
+        } else {
+          // usuário não encontrado
+          if(users.find(u => u.username === user)){
+            message.textContent = "Senha incorreta!";
+          } else {
+            message.textContent = "Usuário não existe! Cadastre-se.";
+          }
+          message.className = "message error";
+        }
+      } else {
+        if(users.find(u => u.username === user)){
+          message.textContent = "Usuário já existe!";
+          message.className = "message error";
+          return;
+        }
+        users.push({username: user, password: pass});
+        localStorage.setItem("users", JSON.stringify(users));
+        message.textContent = "Cadastro realizado com sucesso! Redirecionando para login...";
+        message.className = "message success";
+
+        // Redirecionar para login após 2 segundos
+        setTimeout(() => {
+          isLogin = true;
+          formTitle.textContent = "Login";
+          submitBtn.textContent = "Entrar";
+          toggleLink.textContent = "Não tem conta? Cadastre-se";
+          authBox.classList.remove("cadastro");
+          authBox.classList.add("login");
+          message.textContent = "";
+        }, 2000);
+      }
+    });
+
+    // Se já estiver logado, redireciona direto
+    window.addEventListener("load", () => {
+      const logged = sessionStorage.getItem("loggedUser");
+      if(logged) window.location.href = "index.html";
+    });
+  </script>
+
+</body>
+</html>

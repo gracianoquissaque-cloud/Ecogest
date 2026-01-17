@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Administrador - EcoGest</title>
+
+  <style>
+    body{
+      font-family: Arial, sans-serif;
+      background:#f3f3f3;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      margin:0;
+    }
+
+    .login{
+      background:white;
+      padding:30px;
+      border-radius:12px;
+      width:320px;
+      box-shadow:0 4px 10px rgba(0,0,0,.2);
+      text-align:center;
+    }
+
+    h2{
+      color:#2e7d32;
+      margin-bottom:20px;
+    }
+
+    input{
+      width:100%;
+      padding:10px;
+      margin:10px 0;
+      border-radius:8px;
+      border:1px solid #ccc;
+      outline:none;
+    }
+
+    button{
+      width:100%;
+      padding:10px;
+      background:#388e3c;
+      color:white;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:16px;
+      margin-top:10px;
+    }
+
+    button:hover{
+      background:#2e7d32;
+    }
+
+    .voltar{
+      display:block;
+      margin-top:15px;
+      text-decoration:none;
+      color:#555;
+      font-size:14px;
+    }
+
+    .voltar:hover{
+      color:#2e7d32;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login">
+    <h2>👤 Login do Administrador</h2>
+
+    <input type="text" id="user" placeholder="Usuário">
+    <input type="password" id="pass" placeholder="Senha">
+
+    <button onclick="login()">Entrar</button>
+
+    <!-- Botão voltar -->
+    <a href="index.html" class="voltar">⬅ Voltar à Página Inicial</a>
+  </div>
+
+  <script>
+    function login(){
+      const user = document.getElementById("user").value;
+      const pass = document.getElementById("pass").value;
+
+      // Login simulado (para PAP)
+      if(user === "Elisal" && pass === "1234"){
+        sessionStorage.setItem("adminLogged", "true");
+        window.location.href = "admin.html";
+      } else {
+        alert("❌ Usuário ou senha incorretos");
+      }
+    }
+  </script>
+
+</body>
+</html>

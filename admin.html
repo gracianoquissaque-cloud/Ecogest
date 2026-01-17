@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel do Administrador - EcoGest</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f4f6f6;
+      margin: 0;
+      padding: 20px;
+    }
+
+    header {
+      background-color: #2e7d32;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      border-radius: 10px;
+      font-size: 1.3em;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    th, td {
+      border-bottom: 1px solid #ddd;
+      padding: 12px;
+      text-align: center;
+      font-size: 0.95em;
+    }
+
+    th {
+      background-color: #388e3c;
+      color: white;
+      text-transform: uppercase;
+    }
+
+    td img {
+      width: 90px;
+      height: 90px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+
+    td a {
+      color: #2e7d32;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    td a:hover {
+      text-decoration: underline;
+    }
+
+    button {
+      background-color: #c62828;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9em;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #b71c1c;
+    }
+
+    .logout {
+      background-color: #1b5e20;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 20px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+      font-size: 1em;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .logout:hover {
+      background-color: #145a14;
+    }
+
+    @media (max-width: 768px) {
+      td img {
+        width: 70px;
+        height: 70px;
+      }
+      th, td {
+        font-size: 0.85em;
+        padding: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>📊 Painel do Administrador - EcoGest</header>
+
+  <table id="tabelaReportes">
+    <tr>
+      <th>👤 Morador</th>
+      <th>🗑️ Estado</th>
+      <th>📍 Localização</th>
+      <th>🕒 Data</th>
+      <th>📸 Foto</th>
+      <th>❌ Remover</th>
+    </tr>
+  </table>
+
+  <button class="logout" onclick="logout()">🚪 Terminar Sessão</button>
+
+  <script>
+    // Verifica se o admin está logado
+    window.addEventListener("load", () => {
+      const logged = sessionStorage.getItem("adminLogged");
+      if(!logged) {
+        alert("❌ É necessário fazer login como administrador!");
+        window.location.href = "index.html"; // Redireciona para página inicial
+      } else {
+        carregarReportes();
+      }
+    });
+
+    // Função para carregar todos os reportes
+    function carregarReportes() {
+      const tabela = document.getElementById("tabelaReportes");
+      const reportes = JSON.parse(localStorage.getItem("reportes")) || [];
+
+      // Limpa linhas antigas
+      while (tabela.rows.length > 1) {
+        tabela.deleteRow(1);
+      }
+
+      reportes.forEach((r, i) => {
+        const linha = tabela.insertRow();
+
+        linha.insertCell(0).textContent = r.morador;
+        linha.insertCell(1).textContent = r.estado;
+
+        // Link para abrir mapa com a localização
+        const cellLocal = linha.insertCell(2);
+        const link = document.createElement("a");
+        link.href = `mapa.html?bairro=${encodeURIComponent(r.localizacao)}&morador=${encodeURIComponent(r.morador)}&estado=${encodeURIComponent(r.estado)}`;
+        link.textContent = r.localizacao;
+        cellLocal.appendChild(link);
+
+        linha.insertCell(3).textContent = r.data;
+
+        // Imagem maior
+        const imgCell = linha.insertCell(4);
+        const img = document.createElement("img");
+        img.src = r.foto;
+        img.alt = "foto";
+        imgCell.appendChild(img);
+
+        // Botão remover
+        const btnCell = linha.insertCell(5);
+        const btn = document.createElement("button");
+        btn.textContent = "Remover";
+        btn.onclick = () => removerReporte(i);
+        btnCell.appendChild(btn);
+      });
+    }
+
+    // Função para remover um reporte
+    function removerReporte(index) {
+      let reportes = JSON.parse(localStorage.getItem("reportes")) || [];
+      reportes.splice(index, 1);
+      localStorage.setItem("reportes", JSON.stringify(reportes));
+      carregarReportes(); // Atualiza sem recarregar
+    }
+
+    // Logout
+    function logout() {
+      sessionStorage.removeItem("adminLogged");
+      window.location.href = "index.html"; // Redireciona para a página inicial
+    }
+  </script>
+
+</body>
+</html>

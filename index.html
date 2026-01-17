@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoGest - Página Inicial</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #f3f3f3;
+    }
+
+    header {
+      background-color: #2e7d32;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 1.2em;
+      margin: 0;
+    }
+
+    .logout-btn {
+      background: #c62828;
+      border: none;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9em;
+    }
+    .logout-btn:hover { background:#b71c1c; }
+
+    .menu-icon {
+      font-size: 1.8em;
+      cursor: pointer;
+    }
+
+    .menu {
+      position: fixed;
+      top: 0;
+      right: -250px;
+      width: 250px;
+      height: 100%;
+      background-color: #2e7d32;
+      color: white;
+      padding-top: 60px;
+      transition: right 0.3s ease;
+      z-index: 1000;
+    }
+
+    .menu.open { right: 0; }
+
+    .menu a {
+      display: block;
+      color: white;
+      text-decoration: none;
+      padding: 15px 25px;
+      font-size: 1.1em;
+      transition: 0.3s;
+    }
+
+    .menu a:hover { background-color: #1b5e20; }
+
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 1.8em;
+      cursor: pointer;
+    }
+
+    main {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    main img {
+      width: 180px;
+      border-radius: 50%;
+      margin-bottom: 20px;
+    }
+
+    main h2 {
+      color: #2e7d32;
+      font-size: 1.6em;
+      margin-bottom: 10px;
+    }
+
+    main p {
+      font-size: 1em;
+      color: #333;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    button.action-btn {
+      width: 80%;
+      max-width: 300px;
+      padding: 12px;
+      font-size: 1em;
+      background-color: #388e3c;
+      border: none;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button.action-btn:hover { background-color: #2e7d32; }
+
+    footer {
+      text-align: center;
+      color: gray;
+      font-size: 0.9em;
+      padding: 15px;
+      margin-top: 40px;
+    }
+
+    @media (max-width: 480px) {
+      main img { width: 130px; }
+      button.action-btn { font-size: 0.9em; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>EcoGest</h1>
+    <div>
+      <span class="menu-icon" onclick="toggleMenu()">☰</span>
+      <button class="logout-btn" onclick="logout()">Sair</button>
+    </div>
+  </header>
+
+  <!-- Menu lateral -->
+  <div id="menu" class="menu">
+    <span class="close-btn" onclick="toggleMenu()">✖</span>
+    <a href="index.html">🏠 Início</a>
+    <a href="reportar.html">🗑️ Reportar Contentor</a>
+    <a href="mapa.html">🗺️ Ver no Mapa</a>
+    <a href="login_adm.html">👤 Administrador</a>
+    <a href="ajuda.html">ℹ️ Ajuda</a>
+  </div>
+
+  <main>
+    <img src="https://cdn-icons-png.flaticon.com/512/6001/6001566.png" alt="EcoGest Logo">
+    <h2>Bem-vindo ao EcoGest 🌱</h2>
+    <p>Contribua para uma cidade mais limpa, reportando e acompanhando o estado dos contentores de lixo.</p>
+
+    <div class="buttons">
+      <button class="action-btn" onclick="window.location.href='reportar.html'">🗑️ Reportar Contentor</button>
+      <button class="action-btn" onclick="window.location.href='mapa.html'">🗺️ Ver no Mapa</button>
+    </div>
+  </main>
+
+  <footer>
+    © 2025 EcoGest — Projeto P.A.P de Graciano Dala Quissaque
+  </footer>
+
+  <script>
+    // Verifica se usuário está logado
+    window.addEventListener("load", () => {
+      const logged = sessionStorage.getItem("loggedUser");
+      if(!logged) window.location.href = "auth.html"; // redireciona para login/cadastro
+    });
+
+    function toggleMenu() {
+      const menu = document.getElementById('menu');
+      menu.classList.toggle('open');
+    }
+
+    function logout() {
+      sessionStorage.removeItem("loggedUser");
+      window.location.href = "auth.html";
+    }
+  </script>
+
+</body>
+</html>

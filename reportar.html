@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reportar Contentor - EcoGest</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f3f3f3;
+    }
+
+    header {
+      background-color: #2e7d32;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      font-size: 1.3em;
+      font-weight: 500;
+    }
+
+    main {
+      padding: 20px;
+      max-width: 500px;
+      margin: auto;
+      background-color: white;
+      border-radius: 15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      margin-top: 20px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      background-color: #388e3c;
+      color: white;
+      border-radius: 8px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #2e7d32;
+    }
+
+    #preview {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: none;
+      margin-top: 10px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-small {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <header>🗑️ Reportar Contentor</header>
+
+  <main>
+    <form id="reportForm">
+      <label>Nome do Morador</label>
+      <input type="text" id="morador" placeholder="Digite seu nome" required>
+
+      <label>Estado do Contentor</label>
+      <select id="estado" required>
+        <option value="">Selecione...</option>
+        <option value="Cheio">Cheio</option>
+        <option value="Quase Cheio">Quase Cheio</option>
+        <option value="Vazio">Vazio</option>
+      </select>
+
+      <label>📸 Foto do Contentor</label>
+      <input type="file" accept="image/*" capture="camera" id="foto" required>
+      <img id="preview" alt="Pré-visualização da imagem">
+
+      <label>📍 Localização (Bairro / Rua)</label>
+      <input type="text" id="localizacao" placeholder="Ex: Samba / Rua 1" required>
+
+      <div class="buttons">
+        <button type="submit" class="btn-small">📤 Enviar Reporte</button>
+        <button type="button" class="btn-small" onclick="voltarInicio()">🏠 Início</button>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    const fotoInput = document.getElementById("foto");
+    const preview = document.getElementById("preview");
+
+    // Mostra a pré-visualização da foto
+    fotoInput.addEventListener("change", function() {
+      const file = this.files[0];
+      if (file) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+      }
+    });
+
+    // Envio do formulário
+    document.getElementById("reportForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const morador = document.getElementById("morador").value;
+      const estado = document.getElementById("estado").value;
+      const localizacao = document.getElementById("localizacao").value;
+      const fotoFile = document.getElementById("foto").files[0];
+      const data = new Date().toLocaleString();
+
+      // Converter foto para base64
+      const reader = new FileReader();
+      reader.onload = function() {
+        const foto = reader.result;
+
+        // Salvar no localStorage
+        const reportes = JSON.parse(localStorage.getItem("reportes")) || [];
+        reportes.push({ morador, estado, localizacao, foto, data });
+        localStorage.setItem("reportes", JSON.stringify(reportes));
+
+        alert("✅ Reporte enviado com sucesso!");
+        document.getElementById("reportForm").reset();
+        preview.style.display = "none";
+      }
+      reader.readAsDataURL(fotoFile);
+    });
+
+    // Voltar para a página inicial
+    function voltarInicio() {
+      window.location.href = "index.html"; // ajuste para sua página inicial
+    }
+  </script>
+</body>
+</html>
